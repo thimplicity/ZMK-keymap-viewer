@@ -796,7 +796,7 @@ struct ContentView: View {
                                 .font(.caption2)
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), alignment: .leading)], alignment: .leading, spacing: 4) {
                                 ForEach(Array(layers.enumerated()), id: \.offset) { index, layer in
-                                    Toggle(layer.name, isOn: Binding(
+                                    Toggle(layer.name.isEmpty ? "Layer \(index)" : layer.name, isOn: Binding(
                                         get: { appState.hudShows(onLayer: index) },
                                         set: { appState.setHUD(shows: $0, onLayer: index) }
                                     ))
