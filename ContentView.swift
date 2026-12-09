@@ -768,6 +768,18 @@ struct ContentView: View {
                             .controlSize(.small)
                     }
 
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text("Fade in and out")
+                                .font(.caption2)
+                            Spacer()
+                            Text(appState.hudFadeDuration == 0 ? "Instant" : String(format: "%.1fs", appState.hudFadeDuration))
+                                .font(.caption2.monospacedDigit())
+                        }
+                        Slider(value: $appState.hudFadeDuration, in: 0...1, step: 0.1)
+                            .controlSize(.small)
+                    }
+
                     if let layers = viewModel.keymap?.layers, !layers.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Show the HUD on these layers")

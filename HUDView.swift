@@ -101,8 +101,8 @@ struct HUDView: View {
         // Removed padding(10) to align resize area with visible border
         .opacity(hudOpacity)
         .scaleEffect(appState.isHUDInactive ? 0.98 : 1.0)
-        .animation(.easeInOut(duration: 0.8), value: appState.isHUDInactive)
-        .animation(.easeInOut(duration: 0.2), value: hudOpacity)
+        .animation(.easeInOut(duration: appState.hudFadeDuration), value: appState.isHUDInactive)
+        .animation(.easeInOut(duration: appState.hudFadeDuration), value: hudOpacity)
         // Outside the fade so the zones stay grabbable while the HUD is faded
         .overlay(WindowResizeEdges())
         // A fully hidden HUD lets clicks through to the windows below it

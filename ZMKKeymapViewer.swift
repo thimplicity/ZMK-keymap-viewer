@@ -67,6 +67,8 @@ class AppState: ObservableObject {
     @AppStorage("hudTimeout") var hudTimeout: Double = 3.0
     /// Opacity after the auto-hide timeout; 0 hides the HUD completely
     @AppStorage("hudFadedOpacity") var hudFadedOpacity: Double = 0.15
+    /// Seconds the HUD takes to fade in and out; 0 shows and hides it at once
+    @AppStorage("hudFadeDuration") var hudFadeDuration: Double = 0.1
     /// Layers the HUD does not show on, e.g. "0" for the base layer
     @AppStorage("hudHiddenLayers") var hudHiddenLayers: String = ""
 
@@ -529,7 +531,7 @@ class AppState: ObservableObject {
             guard self.keymapViewModel.pressedPositions.isEmpty else { return }
             
             self.activityTimer = Timer.scheduledTimer(withTimeInterval: self.hudTimeout, repeats: false) { [weak self] _ in
-                withAnimation(.easeInOut(duration: 1.0)) {
+                withAnimation(.easeInOut(duration: self?.hudFadeDuration ?? 0.1)) {
                     self?.isHUDInactive = true
                 }
             }
