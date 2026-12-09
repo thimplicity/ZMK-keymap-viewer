@@ -4,7 +4,7 @@ import Carbon
 import UniformTypeIdentifiers
 
 let appVersion = "1.6.1"
-let githubRepo = "Intersebbtor/ZMK-keymap-viewer"
+let githubRepo = "thimplicity/ZMK-keymap-viewer" // fork: updates come from here, not upstream
 
 @main
 struct ZMKKeymapViewerApp: App {
@@ -65,6 +65,20 @@ class AppState: ObservableObject {
     @AppStorage("hudOpacity") var hudOpacity: Double = 0.9
     @AppStorage("hudUseMaterial") var hudUseMaterial = true
     @AppStorage("hudTimeout") var hudTimeout: Double = 3.0
+    /// Opacity after the auto-hide timeout; 0 hides the HUD completely
+    @AppStorage("hudFadedOpacity") var hudFadedOpacity: Double = 0.15
+    /// Layers the HUD does not show on, e.g. "0" for the base layer
+    @AppStorage("hudHiddenLayers") var hudHiddenLayers: String = ""
+
+    func hudShows(onLayer index: Int) -> Bool {
+        !HUDVisibility.parseLayers(hudHiddenLayers).contains(index)
+    }
+
+    func setHUD(shows: Bool, onLayer index: Int) {
+        var hidden = HUDVisibility.parseLayers(hudHiddenLayers)
+        if shows { hidden.remove(index) } else { hidden.insert(index) }
+        hudHiddenLayers = HUDVisibility.formatLayers(hidden)
+    }
     /// Typing speed in the HUD's corner, like ZMK's nice!view widget
     @AppStorage("showWPMInHUD") var showWPMInHUD = true
     

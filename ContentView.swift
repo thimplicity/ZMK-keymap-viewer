@@ -755,6 +755,37 @@ struct ContentView: View {
                                 .controlSize(.small)
                         }
                     }
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text("After auto-hide")
+                                .font(.caption2)
+                            Spacer()
+                            Text(appState.hudFadedOpacity == 0 ? "Hidden" : "\(Int(appState.hudFadedOpacity * 100))%")
+                                .font(.caption2.monospacedDigit())
+                        }
+                        Slider(value: $appState.hudFadedOpacity, in: 0...0.5, step: 0.05)
+                            .controlSize(.small)
+                    }
+
+                    if let layers = viewModel.keymap?.layers, !layers.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Show the HUD on these layers")
+                                .font(.caption2)
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), alignment: .leading)], alignment: .leading, spacing: 4) {
+                                ForEach(Array(layers.enumerated()), id: \.offset) { index, layer in
+                                    Toggle(layer.name, isOn: Binding(
+                                        get: { appState.hudShows(onLayer: index) },
+                                        set: { appState.setHUD(shows: $0, onLayer: index) }
+                                    ))
+                                    .font(.caption2)
+                                }
+                            }
+                            Text("Needs the live layer from the keyboard. Without it, the HUD shows the usual way.")
+                                .font(.system(size: 9))
+                                .foregroundColor(.secondary)
+                        }
+                    }
                     
                     Toggle("Use Background Blur (Material)", isOn: $appState.hudUseMaterial)
                         .font(.caption2)
