@@ -145,6 +145,14 @@ struct ContentView: View {
     @State private var keyNameText = ""
     @FocusState private var isKeyNameFocused: Bool
 
+    /// The settings get room of their own: in HUD mode the popover is
+    /// otherwise only tall enough for its short notice
+    private var popoverMinHeight: CGFloat {
+        let content: CGFloat = appState.isHUDModeEnabled ? 240
+            : (viewModel.keymap != nil ? calculateOptimalHeight(for: viewModel.keymap!.layout) : 500)
+        return appState.isSettingsVisible ? max(content, 520) : content
+    }
+
     /// No keymap yet: the popover only points to the setup
     private var showsSetup: Bool {
         viewModel.keymap == nil && !appState.isSettingsVisible
@@ -264,7 +272,7 @@ struct ContentView: View {
             .padding(10)
         }
         .frame(minWidth: viewModel.keymap != nil ? calculateOptimalWidth(for: viewModel.keymap!.layout) : 700)
-        .frame(minHeight: appState.isHUDModeEnabled ? 240 : (viewModel.keymap != nil ? calculateOptimalHeight(for: viewModel.keymap!.layout) : 500))
+        .frame(minHeight: popoverMinHeight)
         .background(Color(NSColor.windowBackgroundColor))
         .onAppear {
             print("[ContentView] onAppear triggered")
@@ -756,28 +764,30 @@ struct ContentView: View {
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text("After auto-hide")
-                                .font(.caption2)
-                            Spacer()
-                            Text(appState.hudFadedOpacity == 0 ? "Hidden" : "\(Int(appState.hudFadedOpacity * 100))%")
-                                .font(.caption2.monospacedDigit())
+                    HStack(spacing: 15) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack {
+                                Text("After auto-hide")
+                                    .font(.caption2)
+                                Spacer()
+                                Text(appState.hudFadedOpacity == 0 ? "Hidden" : "\(Int(appState.hudFadedOpacity * 100))%")
+                                    .font(.caption2.monospacedDigit())
+                            }
+                            Slider(value: $appState.hudFadedOpacity, in: 0...0.5, step: 0.05)
+                                .controlSize(.small)
                         }
-                        Slider(value: $appState.hudFadedOpacity, in: 0...0.5, step: 0.05)
-                            .controlSize(.small)
-                    }
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text("Fade in and out")
-                                .font(.caption2)
-                            Spacer()
-                            Text(appState.hudFadeDuration == 0 ? "Instant" : String(format: "%.1fs", appState.hudFadeDuration))
-                                .font(.caption2.monospacedDigit())
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack {
+                                Text("Fade in and out")
+                                    .font(.caption2)
+                                Spacer()
+                                Text(appState.hudFadeDuration == 0 ? "Instant" : String(format: "%.1fs", appState.hudFadeDuration))
+                                    .font(.caption2.monospacedDigit())
+                            }
+                            Slider(value: $appState.hudFadeDuration, in: 0...1, step: 0.1)
+                                .controlSize(.small)
                         }
-                        Slider(value: $appState.hudFadeDuration, in: 0...1, step: 0.1)
-                            .controlSize(.small)
                     }
 
                     if let layers = viewModel.keymap?.layers, !layers.isEmpty {
